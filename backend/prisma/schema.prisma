@@ -1,0 +1,479 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  LOCKED
+}
+
+enum PresenceStatus {
+  AVAILABLE
+  ON_CALL
+  BREAK
+  OFFLINE
+}
+
+enum CallDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum CallStatus {
+  IN_PROGRESS
+  COMPLETED
+  MISSED
+  ABANDONED
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  WON
+  LOST
+}
+
+enum TaskStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(40)
+  name        String   @db.VarChar(80)
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  users       User[]
+
+  @@map("roles")
+}
+
+model User {
+  id                 String             @id @default(uuid()) @db.Uuid
+  roleId             String             @map("role_id") @db.Uuid
+  email              String             @unique @db.VarChar(254)
+  passwordHash       String             @map("password_hash") @db.VarChar(255)
+  firstName          String             @map("first_name") @db.VarChar(100)
+  lastName           String             @map("last_name") @db.VarChar(100)
+  status             UserStatus         @default(ACTIVE)
+  presence           PresenceStatus     @default(OFFLINE)
+  failedLoginAttempts Int               @default(0) @map("failed_login_attempts")
+  lockedUntil        DateTime?          @map("locked_until") @db.Timestamptz(6)
+  lastLoginAt        DateTime?          @map("last_login_at") @db.Timestamptz(6)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt          DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  role               Role               @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  teamMemberships    TeamMember[]
+  customers          Customer[]         @relation("CustomerOwner")
+  customerNotes      CustomerNote[]
+  leads              Lead[]
+  calls              Call[]
+  callNotes          CallNote[]
+  statusLogs         AgentStatusLog[]
+  evaluationsGiven   QaEvaluation[]     @relation("QaEvaluator")
+  evaluationsReceived QaEvaluation[]    @relation("QaEvaluatee")
+  tasks              Task[]             @relation("TaskAssignee")
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+  refreshTokens      RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@index([roleId, status])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model Team {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String       @unique @db.VarChar(120)
+  description String?
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  members     TeamMember[]
+  queues      Queue[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  teamId    String   @map("team_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  isManager Boolean  @default(false) @map("is_manager")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+  @@map("team_members")
+}
+
+model Customer {
+  id             String            @id @default(uuid()) @db.Uuid
+  ownerId        String?           @map("owner_id") @db.Uuid
+  firstName      String            @map("first_name") @db.VarChar(100)
+  lastName       String            @map("last_name") @db.VarChar(100)
+  email          String?           @db.VarChar(254)
+  phone          String?           @db.VarChar(40)
+  company        String?           @db.VarChar(160)
+  tags           String[]          @default([])
+  consentRecorded Boolean          @default(false) @map("consent_recorded")
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  owner          User?             @relation("CustomerOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  contacts       CustomerContact[]
+  notes          CustomerNote[]
+  leads          Lead[]
+  calls          Call[]
+  tasks          Task[]
+
+  @@index([ownerId, deletedAt])
+  @@index([email])
+  @@index([phone])
+  @@index([lastName, firstName])
+  @@map("customers")
+}
+
+model CustomerContact {
+  id         String   @id @default(uuid()) @db.Uuid
+  customerId String   @map("customer_id") @db.Uuid
+  type       String   @db.VarChar(40)
+  value      String   @db.VarChar(254)
+  label      String?  @db.VarChar(80)
+  isPrimary  Boolean  @default(false) @map("is_primary")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, deletedAt])
+  @@map("customer_contacts")
+}
+
+model CustomerNote {
+  id         String   @id @default(uuid()) @db.Uuid
+  customerId String   @map("customer_id") @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid
+  body       String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, createdAt])
+  @@map("customer_notes")
+}
+
+model Lead {
+  id          String     @id @default(uuid()) @db.Uuid
+  ownerId     String?    @map("owner_id") @db.Uuid
+  customerId  String?    @map("customer_id") @db.Uuid
+  title       String     @db.VarChar(180)
+  status      LeadStatus @default(NEW)
+  value       Decimal?   @db.Decimal(12, 2)
+  source      String?    @db.VarChar(100)
+  expectedAt  DateTime?  @map("expected_at") @db.Timestamptz(6)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  owner       User?      @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  customer    Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, status, deletedAt])
+  @@index([customerId])
+  @@map("leads")
+}
+
+model Queue {
+  id          String   @id @default(uuid()) @db.Uuid
+  teamId      String?  @map("team_id") @db.Uuid
+  name        String   @unique @db.VarChar(120)
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  team        Team?    @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  calls       Call[]
+
+  @@index([teamId, isActive])
+  @@map("queues")
+}
+
+model CallDisposition {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(40)
+  label       String   @db.VarChar(100)
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  calls       Call[]
+
+  @@map("call_dispositions")
+}
+
+model Call {
+  id              String         @id @default(uuid()) @db.Uuid
+  agentId         String         @map("agent_id") @db.Uuid
+  customerId      String?        @map("customer_id") @db.Uuid
+  queueId         String?        @map("queue_id") @db.Uuid
+  dispositionId   String?        @map("disposition_id") @db.Uuid
+  direction       CallDirection
+  status          CallStatus     @default(COMPLETED)
+  startedAt       DateTime       @map("started_at") @db.Timestamptz(6)
+  endedAt         DateTime?      @map("ended_at") @db.Timestamptz(6)
+  durationSeconds Int            @default(0) @map("duration_seconds")
+  recordingConsent Boolean       @default(false) @map("recording_consent")
+  providerCallId  String?        @unique @map("provider_call_id") @db.VarChar(180)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  agent           User           @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  customer        Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  queue           Queue?         @relation(fields: [queueId], references: [id], onDelete: SetNull)
+  disposition     CallDisposition? @relation(fields: [dispositionId], references: [id], onDelete: SetNull)
+  recording       CallRecording?
+  notes           CallNote[]
+  evaluations     QaEvaluation[]
+  tasks           Task[]
+
+  @@index([agentId, startedAt])
+  @@index([customerId, startedAt])
+  @@index([queueId, startedAt])
+  @@index([status, startedAt])
+  @@map("calls")
+}
+
+model CallRecording {
+  id          String   @id @default(uuid()) @db.Uuid
+  callId      String   @unique @map("call_id") @db.Uuid
+  storageUri  String   @map("storage_uri") @db.VarChar(1000)
+  durationSeconds Int @default(0) @map("duration_seconds")
+  retentionUntil DateTime? @map("retention_until") @db.Timestamptz(6)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  call        Call     @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([retentionUntil])
+  @@map("call_recordings")
+}
+
+model CallNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  callId    String   @map("call_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  call      Call     @relation(fields: [callId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([callId, createdAt])
+  @@map("call_notes")
+}
+
+model AgentStatusLog {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @map("user_id") @db.Uuid
+  status    PresenceStatus
+  reason    String?        @db.VarChar(120)
+  startedAt DateTime       @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt   DateTime?      @map("ended_at") @db.Timestamptz(6)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+  @@map("agent_status_logs")
+}
+
+model QaForm {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String           @unique @db.VarChar(140)
+  description String?
+  isActive    Boolean          @default(true) @map("is_active")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  questions   QaFormQuestion[]
+  evaluations QaEvaluation[]
+
+  @@index([isActive, deletedAt])
+  @@map("qa_forms")
+}
+
+model QaFormQuestion {
+  id        String        @id @default(uuid()) @db.Uuid
+  formId    String        @map("form_id") @db.Uuid
+  prompt    String
+  maxScore  Int           @default(5) @map("max_score")
+  sortOrder Int           @default(0) @map("sort_order")
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  form      QaForm        @relation(fields: [formId], references: [id], onDelete: Cascade)
+  answers   QaAnswer[]
+
+  @@unique([formId, sortOrder])
+  @@map("qa_form_questions")
+}
+
+model QaEvaluation {
+  id          String     @id @default(uuid()) @db.Uuid
+  formId      String     @map("form_id") @db.Uuid
+  callId      String     @map("call_id") @db.Uuid
+  evaluatorId String     @map("evaluator_id") @db.Uuid
+  agentId     String     @map("agent_id") @db.Uuid
+  score       Decimal?   @db.Decimal(6, 2)
+  comments    String?
+  evaluatedAt DateTime   @default(now()) @map("evaluated_at") @db.Timestamptz(6)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  form        QaForm     @relation(fields: [formId], references: [id], onDelete: Restrict)
+  call        Call       @relation(fields: [callId], references: [id], onDelete: Cascade)
+  evaluator   User       @relation("QaEvaluator", fields: [evaluatorId], references: [id], onDelete: Restrict)
+  agent       User       @relation("QaEvaluatee", fields: [agentId], references: [id], onDelete: Restrict)
+  answers     QaAnswer[]
+
+  @@index([agentId, evaluatedAt])
+  @@index([callId])
+  @@map("qa_evaluations")
+}
+
+model QaAnswer {
+  id           String          @id @default(uuid()) @db.Uuid
+  evaluationId String          @map("evaluation_id") @db.Uuid
+  questionId   String          @map("question_id") @db.Uuid
+  score        Int
+  comment      String?
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  evaluation   QaEvaluation    @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  question     QaFormQuestion  @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([evaluationId, questionId])
+  @@map("qa_answers")
+}
+
+model Task {
+  id          String     @id @default(uuid()) @db.Uuid
+  assigneeId  String     @map("assignee_id") @db.Uuid
+  customerId  String?    @map("customer_id") @db.Uuid
+  callId      String?    @map("call_id") @db.Uuid
+  title       String     @db.VarChar(180)
+  description String?
+  status      TaskStatus @default(OPEN)
+  dueAt       DateTime?  @map("due_at") @db.Timestamptz(6)
+  completedAt DateTime?  @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  assignee    User       @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  customer    Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  call        Call?      @relation(fields: [callId], references: [id], onDelete: SetNull)
+
+  @@index([assigneeId, status, dueAt])
+  @@index([customerId])
+  @@map("tasks")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String    @db.VarChar(80)
+  title     String    @db.VarChar(180)
+  body      String?
+  data      Json?
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(100)
+  entityType String   @map("entity_type") @db.VarChar(100)
+  entityId   String?  @map("entity_id") @db.Uuid
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@map("audit_logs")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Setting {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique @db.VarChar(160)
+  value     Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@map("settings")
+}
