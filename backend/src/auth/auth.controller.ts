@@ -20,7 +20,7 @@ import { AuthService } from './auth.service';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
-const refreshCookieName = 'connectcrm_refresh';
+const refreshCookieName = 'leadrole_refresh';
 const refreshCookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',

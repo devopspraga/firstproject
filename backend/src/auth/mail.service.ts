@@ -35,7 +35,7 @@ export class MailService {
     await transporter.sendMail({
       from,
       to: email,
-      subject: 'Reset your ConnectCRM password',
+      subject: 'Reset your Leadrole password',
       text: `Use this link within one hour to reset your password: ${resetUrl}`,
     });
   }

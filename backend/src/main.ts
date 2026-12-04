@@ -32,7 +32,7 @@ async function bootstrap(): Promise<void> {
     credentials: true,
   });
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('ConnectCRM API')
+    .setTitle('Leadrole API')
     .setDescription('Version 1 REST API')
     .setVersion('1.0')
     .addBearerAuth()

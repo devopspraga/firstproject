@@ -43,25 +43,25 @@ async function main(): Promise<void> {
 
   const accounts = [
     {
-      email: 'admin@connectcrm.local',
+      email: 'admin@leadrole.local',
       firstName: 'Alex',
       lastName: 'Admin',
       roleCode: 'ADMIN',
     },
     {
-      email: 'manager1@connectcrm.local',
+      email: 'manager1@leadrole.local',
       firstName: 'Morgan',
       lastName: 'Manager',
       roleCode: 'MANAGER',
     },
     {
-      email: 'manager2@connectcrm.local',
+      email: 'manager2@leadrole.local',
       firstName: 'Riley',
       lastName: 'Manager',
       roleCode: 'MANAGER',
     },
     ...Array.from({ length: 6 }, (_, index) => ({
-      email: `agent${index + 1}@connectcrm.local`,
+      email: `agent${index + 1}@leadrole.local`,
       firstName: `Agent${index + 1}`,
       lastName: 'Example',
       roleCode: 'EMPLOYEE',
@@ -93,11 +93,11 @@ async function main(): Promise<void> {
   const userByEmail = new Map(users.map((user) => [user.email, user]));
 
   const managers = [
-    userByEmail.get('manager1@connectcrm.local'),
-    userByEmail.get('manager2@connectcrm.local'),
+    userByEmail.get('manager1@leadrole.local'),
+    userByEmail.get('manager2@leadrole.local'),
   ];
   const agents = Array.from({ length: 6 }, (_, index) =>
-    userByEmail.get(`agent${index + 1}@connectcrm.local`),
+    userByEmail.get(`agent${index + 1}@leadrole.local`),
   );
   if (managers.some((manager) => !manager) || agents.some((agent) => !agent)) {
     throw new Error('Seeded users were not available after upsert.');

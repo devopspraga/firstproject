@@ -1,4 +1,4 @@
-# ConnectCRM repository guide
+# Leadrole repository guide
 
 ## Build, test, and lint
 

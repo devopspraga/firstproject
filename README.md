@@ -1,6 +1,6 @@
-# ConnectCRM
+# Leadrole
 
-ConnectCRM is a role-based CRM and contact-center operations platform delivered in approved phases. Phases 1–3 provide the monorepo, containerized local environment, PostgreSQL data model and seed, authentication and RBAC, customer management, lead pipeline, and responsive application shell. Phase 4 adds call logging, a mock click-to-call provider, recording metadata/playback authorization, and scoped follow-up tasks.
+Leadrole is a role-based CRM and contact-center operations platform delivered in approved phases. Phases 1–3 provide the monorepo, containerized local environment, PostgreSQL data model and seed, authentication and RBAC, customer management, lead pipeline, and responsive application shell. Phase 4 adds call logging, a mock click-to-call provider, recording metadata/playback authorization, and scoped follow-up tasks.
 
 ## Start locally with Docker
 
@@ -173,9 +173,9 @@ Seed accounts (all use `SEED_PASSWORD`, default `ChangeMe123!` for local setup):
 
 | Role | Email |
 |---|---|
-| Administrator | `admin@connectcrm.local` |
-| Manager | `manager1@connectcrm.local`, `manager2@connectcrm.local` |
-| Employee | `agent1@connectcrm.local` through `agent6@connectcrm.local` |
+| Administrator | `admin@leadrole.local` |
+| Manager | `manager1@leadrole.local`, `manager2@leadrole.local` |
+| Employee | `agent1@leadrole.local` through `agent6@leadrole.local` |
 
 The idempotent seed also inserts two teams, six dispositions, one queue per team, a basic QA form, 50 customers, and 200 completed sample calls assigned to seeded agents. Synthetic customer data is for development only.
 

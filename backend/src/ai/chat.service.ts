@@ -5,7 +5,7 @@ import { AiService } from './ai.service';
 import { CHAT_TOOLS, ChatTools } from './chat.tools';
 import { ChatMessageDto } from './dto/chat.dto';
 
-const SYSTEM_PROMPT = `You are ConnectCRM Assistant, built into ConnectCRM.
+const SYSTEM_PROMPT = `You are Leadrole Assistant, built into Leadrole.
 You help sales and support staff with customers, leads, calls, and follow-up tasks.
 
 Rules:

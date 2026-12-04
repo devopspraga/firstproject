@@ -48,7 +48,7 @@ export function LoginPage() {
         </div>
         <p className="eyebrow">Contact center workspace</p>
         <h1>Welcome back</h1>
-        <p className="muted">Sign in to continue to ConnectCRM.</p>
+        <p className="muted">Sign in to continue to Leadrole.</p>
         <form className="form-stack" onSubmit={onSubmit} noValidate>
           <label>
             Work email

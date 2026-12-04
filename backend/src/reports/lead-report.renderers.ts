@@ -180,7 +180,7 @@ export function renderLeadReportPdf(report: LeadReportData): Promise<Buffer> {
       layout: 'landscape',
       margin: 36,
       bufferPages: true,
-      info: { Title: 'Lead report', Creator: 'ConnectCRM' },
+      info: { Title: 'Lead report', Creator: 'Leadrole' },
     });
     const chunks: Buffer[] = [];
     doc.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -326,7 +326,7 @@ function styleHeader(row: ExcelJS.Row): void {
 
 export async function renderLeadReportXlsx(report: LeadReportData): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'ConnectCRM';
+  workbook.creator = 'Leadrole';
   workbook.created = report.generatedAt;
   const { summary } = report;
 

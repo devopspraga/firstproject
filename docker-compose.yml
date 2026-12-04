@@ -2,15 +2,15 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-connectcrm}
-      POSTGRES_USER: ${POSTGRES_USER:-connectcrm}
+      POSTGRES_DB: ${POSTGRES_DB:-leadrole}
+      POSTGRES_USER: ${POSTGRES_USER:-leadrole}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "5432:5432"
     volumes:
-      - connectcrm-postgres:/var/lib/postgresql/data
+      - leadrole-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-connectcrm} -d ${POSTGRES_DB:-connectcrm}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-leadrole} -d ${POSTGRES_DB:-leadrole}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -20,7 +20,7 @@ services:
     build:
       context: ./backend
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://connectcrm:${POSTGRES_PASSWORD}@postgres:5432/connectcrm?schema=public}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://leadrole:${POSTGRES_PASSWORD}@postgres:5432/leadrole?schema=public}
       PORT: 3000
       NODE_ENV: development
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
@@ -53,4 +53,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  connectcrm-postgres:
+  leadrole-postgres:

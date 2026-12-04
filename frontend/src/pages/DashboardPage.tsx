@@ -110,7 +110,7 @@ export function DashboardPage() {
 
       <div className="dashboard-welcome">
         <div className="welcome-copy">
-          <p className="eyebrow">ConnectCRM workspace</p>
+          <p className="eyebrow">Leadrole workspace</p>
           <h2>Customer context, all in one place</h2>
           <p>
             Keep customer records, ownership, contact consent, and sales opportunities
@@ -128,7 +128,7 @@ export function DashboardPage() {
         </div>
         <div className="welcome-art" aria-hidden="true">
           <Headset size={48} strokeWidth={1.4} />
-          <span>ConnectCRM</span>
+          <span>Leadrole</span>
         </div>
       </div>
     </section>

@@ -121,7 +121,7 @@ export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [darkMode, setDarkMode] = useState(
-    () => window.localStorage.getItem('connectcrm-theme') === 'dark',
+    () => window.localStorage.getItem('leadrole-theme') === 'dark',
   );
   const initials = user
     ? `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase()
@@ -130,7 +130,7 @@ export function AppShell() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('theme-dark', darkMode);
-    window.localStorage.setItem('connectcrm-theme', darkMode ? 'dark' : 'light');
+    window.localStorage.setItem('leadrole-theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
   useEffect(() => {
@@ -162,7 +162,7 @@ export function AppShell() {
           <span className="brand-mark brand-mark-small">
             <Headset size={19} aria-hidden="true" />
           </span>
-          {!collapsed && <span>ConnectCRM</span>}
+          {!collapsed && <span>Leadrole</span>}
         </div>
         <button
           aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}

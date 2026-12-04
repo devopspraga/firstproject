@@ -47,7 +47,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   if (restoreError) {
     return (
       <main className="page-center" role="alert">
-        <p>ConnectCRM could not restore your session. Check the API connection.</p>
+        <p>Leadrole could not restore your session. Check the API connection.</p>
         <button
           className="secondary-button"
           onClick={() => setAttempt((value) => value + 1)}
